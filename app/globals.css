@@ -214,6 +214,114 @@ button:focus-visible {
   font-size: 0.95rem;
 }
 
+h3 {
+  margin: 1.1rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+h4 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.verdict {
+  border-top: 2px solid var(--ink);
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+}
+
+.verdict-score {
+  margin: 0.2rem 0;
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.verdict-score span {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.verdict-headline {
+  margin: 0.3rem 0 0.4rem;
+}
+
+.sample-banner {
+  margin: 0.8rem 0 0;
+  padding: 0.55rem 0.7rem;
+  background: #f3e2c2;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.92rem;
+}
+
+.finding {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.75rem 0.85rem;
+  margin: 0.55rem 0;
+}
+
+.finding header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.badge {
+  margin: 0;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge-flag {
+  color: var(--wax);
+}
+
+.badge-clear {
+  color: var(--ok);
+}
+
+.badge-insufficient_data {
+  color: var(--brass);
+}
+
+.thresholds {
+  color: var(--muted);
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.82rem;
+}
+
+.finding .actions {
+  margin-top: 0.45rem;
+}
+
+.finding button {
+  font-size: 0.78rem;
+  padding: 0.4rem 0.55rem;
+}
+
+dialog {
+  border: 1px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  width: min(42rem, calc(100% - 2rem));
+  padding: 1rem;
+}
+
+dialog::backdrop {
+  background: rgba(28, 25, 21, 0.45);
+}
+
+summary {
+  cursor: pointer;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  margin-top: 0.6rem;
+}
+
 pre {
   margin: 0.8rem 0 0;
   max-height: 28rem;

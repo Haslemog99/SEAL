@@ -204,6 +204,7 @@ describe("demo capture", () => {
     expect(result.calls).toEqual([]);
     expect(result.pack).toBeNull();
     expect(result.errors[0]?.code).toBe("MISSING_API_KEY");
+    expect(result.analysis).toBeNull();
     expect(calls).toHaveLength(0);
   });
 
@@ -223,6 +224,14 @@ describe("demo capture", () => {
     ]);
     expect(result.preview?.coingeckoGtScore).toBe(12.5);
     expect(result.preview?.mintAuthority).toBe("no");
+    expect(result.sample).toBe(false);
+    expect(result.analysis?.verdict.label).toBe("SEAL");
+    expect(result.analysis?.findings.find((finding) => finding.id === "authority.gt_score")).toMatchObject({
+      status: "flag",
+      severity: "high",
+    });
+    expect(calls.find((call) => call.url.includes("/top_holders"))?.url).toContain("holders=40");
+    expect(calls.find((call) => call.url.includes("/holders_chart"))?.url).toContain("days=30");
     expect(result.pack && verifyEvidencePack(result.pack)).toEqual({ ok: true });
     const prefix = new URL(COINGECKO_PRO_BASE_URL).pathname;
     expect(calls.map((call) => new URL(call.url).pathname).sort()).toEqual(

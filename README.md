@@ -2,9 +2,9 @@
 
 Point-in-time, verifiable token-risk evidence packs for Solana listing and compliance desks.
 
-A reviewer pastes a token mint. SEAL calls CoinGecko's onchain API from the server, stores each raw response, and hashes that body. Later milestones will turn those captures into detector findings and a Solana attestation. This milestone is the scaffold, the proxy, and the evidence capture.
+A reviewer pastes a token mint. SEAL calls CoinGecko's onchain API from the server, stores each raw response, and hashes that body. Detectors 1 and 2 turn those captures into cited findings. Wash-trade heuristics, liquidity timeline, and Solana attestation are later milestones.
 
-SEAL scores, when they exist, are ours. GT Score is CoinGecko's GeckoTerminal score.
+The rollup number is a SEAL score. GT Score is CoinGecko's GeckoTerminal score.
 
 ## What it is
 
@@ -15,7 +15,7 @@ SEAL is an entry for the CoinGecko x Superteam Long Tail hackathon (Analytics, D
 3. Wash-style trade heuristics, reported as flags with false-positive caveats.
 4. Liquidity add and remove events for a pool.
 
-Each finding will cite the exact API call that produced it. This repository currently records the calls. It does not score tokens yet.
+Each finding cites the exact API call that produced it. Detectors 1 and 2 run now. Detectors 3 and 4 do not.
 
 ## Setup
 
@@ -29,9 +29,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Paste a Solana mint and choose **Capture calls**. That hits `POST /api/demo`. `GET /api/health` reports whether a key is configured. It never returns the key.
+Open http://localhost:3000. Paste a Solana mint and choose **Run checks**. That hits `POST /api/demo`. `GET /api/health` reports whether a key is configured. It never returns the key.
 
-The app runs with `COINGECKO_PRO_API_KEY` empty. Health shows the key as not configured, and the demo returns HTTP 503 with an empty capture. No request is sent to CoinGecko.
+The app runs with `COINGECKO_PRO_API_KEY` empty. Health shows the key as not configured, and **Run checks** returns HTTP 503 with an empty capture. No request is sent to CoinGecko. **Preview sample findings** runs the same detectors on recorded fixtures and labels the result as a sample.
 
 To call CoinGecko, put a Pro key in `.env.local` and restart `npm run dev`. Next.js reads `.env.local` on the server only.
 
@@ -69,7 +69,40 @@ The proxy is an allowlist, not an open forwarder. These paths were checked again
 | Pools for a mint | `getTokenPools` | `/onchain/networks/solana/tokens/{token_address}/pools` |
 | LP add/remove | `getPoolLiquidityEvents` | `/onchain/networks/solana/pools/{pool_address}/liquidity_events` |
 
-`POST /api/demo` runs the four calls that need only a mint: token info, top holders (`holders=10`), holders chart (`days=7`), and pools. Trades, top traders, wallet PnL, and liquidity events have their own routes because they need a time window, a wallet, or a pool.
+`POST /api/demo` runs the four calls that need only a mint: token info, top holders (`holders=40`, the Solana cap), holders chart (`days=30`), and pools. Trades, top traders, wallet PnL, and liquidity events have their own routes because they need a time window, a wallet, or a pool. The demo then runs detectors 1 and 2 on the captured calls.
+
+## Detectors
+
+Findings share one shape: `id`, `detectorId`, `status` (`flag`, `clear`, or `insufficient_data`), `severity`, plain-English `explanation`, `thresholds`, `observed`, and `citations`. A citation is the capture id, endpoint, body SHA-256, and an RFC 6901 JSON pointer into that body. Missing or beta-gap data is `insufficient_data`. It is not a clear.
+
+The SEAL verdict is a stub over those findings. Penalties are 40 / 25 / 12 / 5 for critical / high / medium / low flags. Any insufficient check keeps the band at `incomplete`. Detectors 3 and 4 are not included. The verdict is labelled `SEAL` and the disclaimer says it is not Coingecko's GT Score.
+
+### Authority and Coingecko risk
+
+Reads `/tokens/{address}/info`.
+
+| Check | Flag | Otherwise |
+| --- | --- | --- |
+| `mint_authority` / `freeze_authority` | High when the value is an address | Clear when Coingecko says `no`. Null, empty, or missing is insufficient data. |
+| `is_honeypot` | Critical when `true` | Clear when `false`. `unknown` or anything else is insufficient data. |
+| Coingecko GT Score | High at or below 40. Medium at or below 60. | Clear above 60. The copy always says the score is Coingecko's, not SEAL's. |
+| GT Score component (`pool`, `transaction`, `creation`, `info`, `holders`) | Medium at or below 40 | Clear above 40. A missing component is insufficient data. |
+
+### Holder and developer concentration
+
+Reads `/top_holders` (Solana cap 40; buckets `top_10`, `11_20`, `21_40`, `rest`) and `/holders_chart`. Developer identity can also come from `developer_address` on the token-info capture when that call is in the same run. The share prefers the matching top-holder row.
+
+| Check | Threshold |
+| --- | --- |
+| Top 10 share | Medium at or above 40% of supply. High at or above 70%. |
+| Single holder | Medium at or above 20%. High at or above 40%. |
+| Developer holding | Medium at or above 10%. High at or above 25%. |
+| Holder-count spike | Medium at or above a 50% adjacent increase. High at or above a 100% increase. |
+| Holder-count drop | Medium at or above a 30% adjacent drop. High at or above a 50% drop. |
+| Chart length | Fewer than 3 readable points is insufficient data. |
+| Distribution buckets | A bucket that the captured list cannot fill is insufficient data, not zero. `rest` is `100` minus the three known buckets. |
+
+These numbers are SEAL policy. They are not CoinGecko fields.
 
 Every proxied response is passed through `lib/evidence/capture.ts`. The record stores the operation, path, path params, query params, timestamps, HTTP status, the raw body, and the SHA-256 of that body. `buildEvidencePack` hashes the citation fields into `packSha256`. `verifyEvidencePack` recomputes those hashes. Volatile fields (`id`, `servedAt`, `durationMs`, `cacheHit`) are not part of the pack hash.
 
