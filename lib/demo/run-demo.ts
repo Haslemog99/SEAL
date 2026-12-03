@@ -1,6 +1,7 @@
 import { CoinGeckoError } from "@/lib/coingecko/errors";
 import type { CoinGeckoClient } from "@/lib/coingecko/client";
 import { previewTokenInfo, type TokenInfoPreview } from "@/lib/demo/preview";
+import { runActiveDetectors, type Analysis } from "@/lib/detectors/run";
 import { buildEvidencePack } from "@/lib/evidence/capture";
 import type { EvidenceCall, EvidenceOperation, EvidencePack } from "@/lib/evidence/types";
 import { requireSolanaAddress } from "@/lib/validation/input-error";
@@ -19,6 +20,9 @@ export type DemoCaptureResult = {
   pack: EvidencePack | null;
   preview: TokenInfoPreview | null;
   errors: DemoError[];
+  sample: boolean;
+  notice: string | null;
+  analysis: Analysis | null;
 };
 
 const MISSING_KEY_MESSAGE =
@@ -39,6 +43,9 @@ export async function runDemoCapture(
       pack: null,
       preview: null,
       errors: [{ operation: "token_info", code: "MISSING_API_KEY", message: MISSING_KEY_MESSAGE }],
+      sample: false,
+      notice: null,
+      analysis: null,
     };
   }
 
@@ -47,8 +54,8 @@ export async function runDemoCapture(
     run: () => Promise<{ evidence: EvidenceCall; data: unknown }>;
   }> = [
     { operation: "token_info", run: () => client.getTokenInfo(address) },
-    { operation: "top_holders", run: () => client.getTopHolders(address, { holders: "10" }) },
-    { operation: "holders_chart", run: () => client.getHoldersChart(address, { days: "7" }) },
+    { operation: "top_holders", run: () => client.getTopHolders(address, { holders: "40" }) },
+    { operation: "holders_chart", run: () => client.getHoldersChart(address, { days: "30" }) },
     { operation: "token_pools", run: () => client.getTokenPools(address, { page: "1" }) },
   ];
 
@@ -81,6 +88,9 @@ export async function runDemoCapture(
     pack: calls.length > 0 ? buildEvidencePack({ mint: address, observedAt, calls }) : null,
     preview,
     errors,
+    sample: false,
+    notice: null,
+    analysis: runActiveDetectors({ mint: address, calls }),
   };
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type FormEvent } from "react";
 
+import { FindingsPanel } from "@/components/findings-panel";
 import { EXAMPLE_SOLANA_MINT, isSolanaAddress } from "@/lib/solana/address";
 
 type HealthPayload = {
@@ -29,6 +30,9 @@ type DemoPayload = {
   calls?: unknown[];
   pack?: { packSha256?: string } | null;
   errors?: Array<{ code?: string; message?: string }>;
+  sample?: boolean;
+  notice?: string | null;
+  analysis?: unknown;
 };
 
 export function CaptureForm() {
@@ -55,8 +59,7 @@ export function CaptureForm() {
     return () => controller.abort();
   }, []);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function run(sample: boolean) {
     setFormError(null);
     setResult(null);
     setResultStatus(null);
@@ -70,7 +73,7 @@ export function CaptureForm() {
       const response = await fetch("/api/demo", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mint: trimmed }),
+        body: JSON.stringify({ mint: trimmed, sample }),
       });
       const payload = (await response.json()) as unknown;
       setResultStatus(response.status);
@@ -80,6 +83,11 @@ export function CaptureForm() {
     } finally {
       setPending(false);
     }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(false);
   }
 
   const configured = health?.coingecko?.configured === true;
@@ -120,7 +128,10 @@ export function CaptureForm() {
         />
         <div className="actions">
           <button type="submit" disabled={pending}>
-            {pending ? "Capturing…" : "Capture calls"}
+            {pending ? "Running…" : "Run checks"}
+          </button>
+          <button type="button" className="secondary" disabled={pending} onClick={() => void run(true)}>
+            Preview sample findings
           </button>
           <button
             type="button"
@@ -148,7 +159,15 @@ export function CaptureForm() {
           </p>
         ) : null,
       )}
-      {resultStatus !== null ? <p className="status">Demo response HTTP {resultStatus}.</p> : null}
+      {resultStatus !== null ? <p className="status">Response HTTP {resultStatus}.</p> : null}
+      {demo?.analysis ? (
+        <FindingsPanel
+          analysis={demo.analysis}
+          calls={demo.calls}
+          sample={demo.sample === true}
+          notice={demo.notice ?? null}
+        />
+      ) : null}
       {preview ? (
         <dl className="preview">
           <dt>Token</dt>
@@ -174,7 +193,10 @@ export function CaptureForm() {
             <a href="https://www.coingecko.com/en/api?utm_source=seal&utm_medium=referral">Coingecko</a>
             . Powered by Coingecko API.
           </p>
-          <pre tabIndex={0}>{JSON.stringify(result, null, 2)}</pre>
+          <details>
+            <summary>Raw captured response</summary>
+            <pre tabIndex={0}>{JSON.stringify(result, null, 2)}</pre>
+          </details>
         </>
       ) : (
         <p className="status">
