@@ -1,0 +1,259 @@
+:root {
+  color-scheme: light;
+  --paper: #f3efe4;
+  --ink: #1c1915;
+  --muted: #5e564c;
+  --line: #ddd4c4;
+  --card: #fffaf2;
+  --wax: #8e2f2f;
+  --brass: #8a6830;
+  --ok: #1d6a46;
+  --focus: #8a6830;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(142, 47, 47, 0.08), transparent 32rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--wax);
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+.page {
+  width: min(46rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2.5rem 0 3rem;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 1rem;
+}
+
+.mark {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.seal {
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 2px solid var(--wax);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--wax);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.4rem;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  line-height: 1;
+}
+
+h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.eyebrow {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.milestone {
+  margin: 0;
+  text-align: right;
+  color: var(--brass);
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.82rem;
+}
+
+.lede {
+  font-size: 1.15rem;
+  max-width: 38rem;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 1rem 1.1rem 1.15rem;
+  margin: 1.25rem 0;
+}
+
+form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+label {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+input {
+  width: 100%;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 0.95rem/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  padding: 0.7rem 0.75rem;
+}
+
+input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+button {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font: 0.92rem/1 "Segoe UI", Helvetica, Arial, sans-serif;
+  padding: 0.7rem 0.95rem;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--ink);
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.status {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.status strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.warn {
+  color: var(--wax);
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.35rem 0.8rem;
+  margin: 0.8rem 0 0;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.95rem;
+}
+
+.preview dt {
+  color: var(--muted);
+}
+
+.preview dd {
+  margin: 0;
+}
+
+.attribution {
+  margin: 0.8rem 0 0;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.95rem;
+}
+
+pre {
+  margin: 0.8rem 0 0;
+  max-height: 28rem;
+  overflow: auto;
+  background: #1c1915;
+  color: #f3efe4;
+  padding: 0.9rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.footnote {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 1rem;
+  color: var(--muted);
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.92rem;
+}
+
+.footnote p {
+  margin: 0.4rem 0;
+}
+
+@media (max-width: 640px) {
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .milestone {
+    text-align: left;
+    max-width: none;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .preview {
+    grid-template-columns: 1fr;
+  }
+}

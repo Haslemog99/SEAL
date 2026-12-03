@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="SEAL">
+  <rect width="32" height="32" rx="6" fill="#1c1915"/>
+  <circle cx="16" cy="16" r="9" fill="none" stroke="#8e2f2f" stroke-width="2"/>
+  <text x="16" y="18.5" text-anchor="middle" font-size="6.5" fill="#f3efe4" font-family="Georgia, serif">SEAL</text>
+</svg>
